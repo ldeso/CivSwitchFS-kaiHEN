@@ -255,6 +255,27 @@ function startRawWorker(worker) {
 }
 
 /*
+ * Create and start a raw worker in one step. The kaiHEN diagnostics
+ * (src/kaihen/spinread.mjs, src/kaihen/threadsend.mjs) launch their pump
+ * threads through this; the normal wave path uses createRawWorker /
+ * startRawWorker directly.
+ */
+function launchRawWorker(frameAddr, scheduling, reusable) {
+    var worker = createRawWorker(frameAddr, scheduling, reusable);
+
+    if (worker.rc !== 0) {
+        return worker;
+    }
+
+    if (startRawWorker(worker) !== 0) {
+        call_rop(F_CloseHandle, BigInt(worker.handle));
+        worker.handle = 0;
+    }
+
+    return worker;
+}
+
+/*
  * Block on svcWaitSynchronization until the raw thread exits.
  *
  * Returns true when the thread exited, false on timeout.

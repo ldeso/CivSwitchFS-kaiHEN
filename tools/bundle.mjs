@@ -21,7 +21,9 @@ export const MAX_PAYLOAD_BYTES = 500_000;
 // Loader globals that are always available to an injected payload.
 export const CORE_GLOBALS = [
     "log", "read8", "read32", "read64",
-    "write8", "write32", "write64", "call_rop"
+    "write8", "write32", "write64", "call_rop",
+    // Required by kaiHEN chain (arena allocation and offset arithmetic).
+    "malloc", "free", "sdk_base"
 ];
 
 /*

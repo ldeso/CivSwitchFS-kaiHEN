@@ -70,6 +70,24 @@ function writeStr(buf, str) {
     write8(buf + BigInt(str.length), 0n);
 }
 
+// Bulk read: batches 8 bytes at a time via read64 for performance on
+// multi-megabyte windows (the per-call overhead of read8 is prohibitive
+// for the scan ranges the kaiHEN chain reads).
+function read_bytes(addr, len) {
+    const out = new Array(len);
+    let i = 0;
+    for (; i + 8 <= len; i += 8) {
+        let word = read64(addr + BigInt(i));
+        for (let j = 0; j < 8; j++) {
+            out[i + j] = Number(word & 0xFFn);
+            word >>= 8n;
+        }
+    }
+    for (; i < len; i++)
+        out[i] = Number(read8(addr + BigInt(i)));
+    return out;
+}
+
 function write_bytes(addr, bytes) {
     for (let i = 0; i < bytes.length; i++) {
         write8(addr + BigInt(i), BigInt(bytes[i]));

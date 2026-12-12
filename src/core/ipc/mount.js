@@ -28,3 +28,13 @@ function getMountHandle(name) {
     const handle  = Number(read32(slots)) >>> 0;
     return { handle, objId };
 }
+
+// Clone a mount into an owned handle. Used by the kaiHEN chain to get a
+// cloned save-mount handle for the final alias-retirement commit.
+function openMount(name) {
+    const mount = getMountHandle(name);
+    if (!mount) return null;
+    const handle = cloneObject(mount.handle, mount.objId);
+    if (!handle) return null;
+    return { handle, objId: mount.objId, borrowed: mount.handle };
+}

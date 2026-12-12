@@ -178,6 +178,7 @@ function parseArgs(args) {
         bootstrap: BOOTSTRAP,
         template: TEMPLATE,
         rebuild: true,
+        split: false,
         debugPayload: false,
         minifyPayload: false,
         payloadModeSpecified: false,
@@ -190,6 +191,11 @@ function parseArgs(args) {
 
         if (arg === "--no-build") {
             options.rebuild = false;
+            continue;
+        }
+
+        if (arg === "--split") {
+            options.split = true;
             continue;
         }
 
@@ -251,7 +257,7 @@ function parseArgs(args) {
     }
 
     if (positional.length !== 1) {
-        throw new Error("Usage: npm run persist -- <SWITCH_IP> [--port 9026] [--no-build] [--relay <pc-ip>] [--relay-port <port>] " +
+        throw new Error("Usage: npm run persist -- <SWITCH_IP> [--port 9026] [--no-build] [--split] [--relay <pc-ip>] [--relay-port <port>] " +
             "[--minify-payload | --debug-payload] [--bootstrap path] [--template path]");
     }
 
@@ -302,7 +308,8 @@ if (process.argv[1] &&
                 debugPayload: options.debugPayload,
                 minifyPayload: options.minifyPayload,
                 relayHost: options.relayHost,
-                relayPort: options.relayPort
+                relayPort: options.relayPort,
+                ...(options.split ? {entry: path.join(ROOT, "src/chain-sd.mjs")} : {})
             });
         }
 
