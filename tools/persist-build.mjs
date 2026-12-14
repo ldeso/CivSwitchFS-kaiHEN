@@ -230,13 +230,20 @@ function standaloneEntry(payload) {
 `;
 }
 
-function injectPayload(core, payload) {
-    if (core.split(BOOTSTRAP_ANCHOR).length !== 2) {
+/*
+ * The payload is spliced in by index. A string replacement would substitute the `$&`, `$'`,
+ * `$$` and dollar-backtick patterns, and a minified payload carries them: the identifier `$`
+ * ANDed without spaces prints as `$&0xffffffffn`.
+ */
+export function injectPayload(core, payload) {
+    const parts = core.split(BOOTSTRAP_ANCHOR);
+
+    if (parts.length !== 2) {
         throw new Error(
             "CivSwitch bootstrap not recognized: payload anchor is ambiguous");
     }
 
-    return core.replace(BOOTSTRAP_ANCHOR, standaloneEntry(payload) + BOOTSTRAP_ANCHOR);
+    return parts[0] + standaloneEntry(payload) + BOOTSTRAP_ANCHOR + parts[1];
 }
 
 function licenseBlock(label, license) {
@@ -247,9 +254,8 @@ function readOptions(args) {
     const options = {
         showText: false,
         debugPayload: false,
-        // Readable build is the default: the minified chain stage fails to
-        // eval in the save path ("Unexpected identifier", root cause open).
-        minifyPayload: false,
+        // Minified build is the default; --no-minify-payload keeps the ESM names.
+        minifyPayload: true,
         chain: false,
         split: false,
         relayHost: "",
@@ -277,14 +283,10 @@ function readOptions(args) {
         }
 
         if (arg === "--minify-payload") {
-            // Opt-in: the minified chain stage fails to eval in the save
-            // path ("Unexpected identifier", root cause open).
             options.minifyPayload = true;
             continue;
         }
         if (arg === "--no-minify-payload") {
-            // Readable build is the default now; the flag stays accepted
-            // as an explicit no-op.
             options.minifyPayload = false;
             continue;
         }

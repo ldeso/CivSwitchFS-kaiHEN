@@ -172,9 +172,8 @@ function parseArgs(args) {
         template: TEMPLATE,
         rebuild: true,
         debugPayload: false,
-        // Readable build is the default (minified save image fails to eval;
-        // root cause open).
-        minifyPayload: false,
+        // Minified build is the default; --no-minify-payload keeps the ESM names.
+        minifyPayload: true,
         chain: false,
         split: false,
         payloadModeSpecified: false,
@@ -198,16 +197,13 @@ function parseArgs(args) {
         }
 
         if (arg === "--minify-payload") {
-            // Opt-in: the minified chain stage fails to eval in the save
-            // path ("Unexpected identifier", root cause open).
             options.minifyPayload = true;
             options.payloadModeSpecified = true;
             continue;
         }
         if (arg === "--no-minify-payload") {
-            // Readable build is the default now; the flag stays accepted
-            // as an explicit no-op.
             options.minifyPayload = false;
+            options.payloadModeSpecified = true;
             continue;
         }
         if (arg === "--chain") {
@@ -268,7 +264,7 @@ function parseArgs(args) {
     if (positional.length !== 1) {
         throw new Error("Usage: npm run persist:install -- <IP_SWITCH> " +
             "[--port 9026] [--no-build] [--debug-payload] [--chain|--split] " +
-            "[--minify-payload] [--relay <pc-ip>] [--relay-port <port>] " +
+            "[--minify-payload|--no-minify-payload] [--relay <pc-ip>] [--relay-port <port>] " +
             "[--bootstrap path] [--template path] [--yes]");
     }
     if (options.chain && options.split)
